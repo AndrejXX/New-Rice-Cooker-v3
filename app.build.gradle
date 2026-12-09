@@ -10,8 +10,8 @@ android {
         applicationId 'hr.ricecooker.app'
         minSdk 24
         targetSdk 35
-        versionCode 7
-        versionName '1.6.0'
+        versionCode 8
+        versionName '1.7.0'
     }
 
     signingConfigs {
@@ -19,9 +19,9 @@ android {
             def ksFile = file('keystore/ricecooker.jks')
             if (ksFile.exists()) {
                 storeFile ksFile
-                storePassword System.getenv('RC_STORE_PASSWORD') ?: 'RiceCookerStore2026!'
-                keyAlias System.getenv('RC_KEY_ALIAS') ?: 'ricecooker_key'
-                keyPassword System.getenv('RC_KEY_PASSWORD') ?: 'RiceCookerKey2026!'
+                storePassword(System.getenv('RC_STORE_PASSWORD')?.trim() ?: 'RiceCooker2026!')
+                keyAlias(System.getenv('RC_KEY_ALIAS')?.trim() ?: 'ricecooker_key')
+                keyPassword(System.getenv('RC_KEY_PASSWORD')?.trim() ?: 'RiceCooker2026!')
             }
         }
     }
