@@ -681,8 +681,8 @@
 
             <div class="texture-pill-bar" id="textureBar">
               <button class="tex-opt" data-tex="firm" type="button">Čvršća</button>
-              <button class="tex-opt" data-tex="standard" type="button">Standardna</button>
-              <button class="tex-opt active" data-tex="soft" type="button">Mekša</button>
+              <button class="tex-opt active" data-tex="standard" type="button">Standardna</button>
+              <button class="tex-opt" data-tex="soft" type="button">Mekša</button>
             </div>
           </div>
         </div>
@@ -894,7 +894,7 @@
       const DEFAULT_STATE = {
         tare: 130,
         dryGrams: 150,
-        texture: "soft",
+        texture: "standard",
         washed: false,
         activeGrainId: "rice",
         grains: [
@@ -1125,6 +1125,7 @@
             `<div class="grain-item-meta">1:${formatRatio(g.ratios.firm)} · 1:${formatRatio(g.ratios.standard)} · 1:${formatRatio(g.ratios.soft)} | korekcija ${Math.round(Number(g.washPct || 0))}%</div>`;
           main.addEventListener("click", () => {
             state.activeGrainId = g.id;
+            state.texture = "standard";
             saveState();
             hubModal.classList.remove("open");
             render();
@@ -1263,6 +1264,7 @@
             washPct
           });
           state.activeGrainId = newId;
+          state.texture = "standard";
         }
         saveState();
         grainFormModal.classList.remove("open");
