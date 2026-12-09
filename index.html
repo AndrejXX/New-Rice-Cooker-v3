@@ -77,16 +77,37 @@
     .pot-icon-btn:active {
       opacity: 0.7;
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .add-grain-top-pill {
+      background: rgba(52, 211, 153, 0.14);
+      border: 1.5px solid #34d399;
+      color: #34d399;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .add-grain-top-pill:active {
+      transform: scale(0.97);
+    }
     .tare-pill {
       background: rgba(13, 24, 21, 0.92);
       border: 1.5px solid #2b8a6d;
       color: #eef5f2;
       border-radius: 999px;
-      padding: 7px 16px;
-      font-size: 13.5px;
+      padding: 7px 13px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       letter-spacing: 0.01em;
+      white-space: nowrap;
     }
     .tare-pill:active {
       transform: scale(0.98);
@@ -482,6 +503,16 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .icon-del-btn {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      color: #f87171;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .field-grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -580,7 +611,10 @@
           </svg>
         </button>
       </div>
-      <button class="tare-pill" id="tareBtn" type="button">Tara: 130 g</button>
+      <div class="header-actions">
+        <button class="add-grain-top-pill" id="topAddGrainBtn" type="button">+ Žitarica</button>
+        <button class="tare-pill" id="tareBtn" type="button">Tara: 130 g</button>
+      </div>
     </header>
 
     <!-- Main Unified Card -->
@@ -1090,6 +1124,11 @@
             render();
           });
 
+          const actionsWrap = document.createElement("div");
+          actionsWrap.style.display = "flex";
+          actionsWrap.style.alignItems = "center";
+          actionsWrap.style.gap = "6px";
+
           const editBtn = document.createElement("button");
           editBtn.type = "button";
           editBtn.className = "icon-small-btn";
@@ -1099,9 +1138,28 @@
             hubModal.classList.remove("open");
             openGrainForm(g);
           });
+          actionsWrap.appendChild(editBtn);
+
+          if (g.id !== "rice" && state.grains.length > 1) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "icon-del-btn";
+            delBtn.textContent = "Obriši";
+            delBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              state.grains = state.grains.filter(item => item.id !== g.id);
+              if (state.activeGrainId === g.id) {
+                state.activeGrainId = state.grains[0].id;
+              }
+              saveState();
+              renderHubList();
+              render();
+            });
+            actionsWrap.appendChild(delBtn);
+          }
 
           row.appendChild(main);
-          row.appendChild(editBtn);
+          row.appendChild(actionsWrap);
           box.appendChild(row);
         });
       }
@@ -1111,6 +1169,7 @@
         hubModal.classList.add("open");
       }
 
+      document.getElementById("topAddGrainBtn").addEventListener("click", () => openGrainForm(null));
       document.getElementById("openMenuBtn").addEventListener("click", openHub);
       document.getElementById("grainSwitcherBtn").addEventListener("click", openHub);
       document.getElementById("grainSummaryBtn").addEventListener("click", openHub);
