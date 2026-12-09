@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rice Cooker</title>
+  <style>
+    :root {
+      --bg: #070b0a;
+      --panel: #0d1412;
+      --panel-2: #121c19;
+      --border: #1e332c;
+      --border-bright: #2dd4bf;
+      --accent: #10b981;
+      --accent-2: #14b8a6;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --text: #eef5f2;
+      --muted: #93a8a0;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 16px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.secondary {
+      border-color: var(--border);
+      color: var(--muted);
+      padding: 7px 11px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(16, 26, 23, 0.96) 0%, rgba(10, 16, 14, 0.98) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .grain-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .grain-bar::-webkit-scrollbar { display: none; }
+    .grain-chip {
+      flex: 0 0 auto;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grain-chip.active {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .grain-chip.add-chip {
+      border-style: dashed;
+      border-color: var(--accent-2);
+      color: var(--accent);
+    }
+    .top-weight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex: 0 0 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+    }
+    .ring-label {
+      position: absolute;
+      text-align: center;
+      line-height: 1.05;
+    }
+    .ring-num {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+    .ring-unit {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .weight-controls {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sub-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sub-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .mini-edit-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grams-stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .big-grams-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 32px;
+      font-weight: 800;
+      padding: 0;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .big-grams-unit {
+      font-size: 17px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-left: 2px;
+    }
+    .step-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .step-btn {
+      width: 44px;
+      height: 36px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn.plus {
+      background: var(--accent);
+      color: #04130d;
+      border: none;
+    }
+    .step-btn.minus {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .texture-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tex-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tex-btn.active {
+      background: var(--accent);
+      color: #04130d;
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+    .meta-title {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ratio-pill {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .switch-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .switch-sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 13.5px;
+    }
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: #27332f;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex: 0 0 52px;
+      transition: background 0.18s ease;
+    }
+    .toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.18s ease;
+    }
+    .toggle.on::after {
+      transform: translateX(22px);
+    }
+    .scale-stage {
+      padding: 12px 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .scale-graphic {
+      position: relative;
+      width: 240px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hud-reticle {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px dashed rgba(45, 212, 191, 0.25);
+    }
+    .pot-illustration {
+      position: relative;
+      width: 128px;
+      height: 92px;
+      border-radius: 14px 14px 26px 26px;
+      border: 2.5px solid var(--accent-2);
+      background: rgba(14, 24, 21, 0.85);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      margin-bottom: 18px;
+    }
+    .water-wave {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(45, 212, 191, 0.42), rgba(16, 185, 129, 0.58));
+      border-top: 2px solid var(--accent-2);
+      transition: height 0.2s ease;
+    }
+    .scale-platform {
+      position: absolute;
+      bottom: 8px;
+      width: 146px;
+      height: 12px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(45, 212, 191, 0.55);
+      background: rgba(20, 184, 166, 0.14);
+    }
+    .total-readout {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+    .bottom-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .summary-pill {
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-pill.grain {
+      border: 1.5px solid var(--accent);
+      color: var(--text);
+    }
+    .summary-pill.water {
+      border: 1.5px solid var(--accent-2);
+      color: var(--text);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #101815;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-box label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field-box input, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    textarea {
+      min-height: 130px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #04130d;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: auto;
+    }
+    .status-note {
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🍲</span>
+        <span>Rice cooker</span>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn secondary" id="openBackupBtn" type="button">Backup</button>
+        <button class="pill-btn" id="tareBtn" type="button">Tara: 130 g</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grain-bar" id="grainBar"></div>
+
+      <div class="top-weight-row">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="41" fill="none" stroke="#1a2924" stroke-width="8" />
+            <circle id="ringProgress" cx="50" cy="50" r="41" fill="none" stroke="#10b981" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="160" />
+          </svg>
+          <div class="ring-label">
+            <span class="ring-num" id="ringGrams">150</span>
+            <span class="ring-unit">g</span>
+          </div>
+        </div>
+
+        <div class="weight-controls">
+          <div class="sub-label-row">
+            <span class="sub-label" id="dryLabel">Suha riža</span>
+            <button class="mini-edit-btn" id="editGrainBtn" type="button">✎ Uredi</button>
+          </div>
+          <div class="grams-stepper-row">
+            <button class="big-grams-btn" id="directGramsBtn" type="button">
+              <span id="dryGramsText">150</span><span class="big-grams-unit">g</span>
+            </button>
+            <div class="step-btns">
+              <button class="step-btn plus" id="plusBtn" type="button">+</button>
+              <button class="step-btn minus" id="minusBtn" type="button">−</button>
+            </div>
+          </div>
+
+          <div class="texture-seg" id="textureSeg">
+            <button class="tex-btn" data-tex="firm" type="button">Čvršća</button>
+            <button class="tex-btn" data-tex="standard" type="button">Standardna</button>
+            <button class="tex-btn active" data-tex="soft" type="button">Mekša</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-row">
+        <span class="meta-title" id="ratioTitle">Omjer (riža : voda)</span>
+        <button class="ratio-pill" id="ratioPill" type="button">1 : 1.65</button>
+      </div>
+
+      <div class="switch-row">
+        <span class="switch-label" id="washLabelRow">
+          <span id="washLabelText">Oprana riža</span>
+          <span class="switch-sub" id="washDeltaText">(-23 g vode)</span>
+        </span>
+        <button class="toggle" id="washToggle" type="button" aria-label="Korekcija ispiranja"></button>
+      </div>
+    </div>
+
+    <div class="scale-stage">
+      <div class="scale-graphic">
+        <div class="hud-reticle"></div>
+        <div class="pot-illustration">
+          <div class="water-wave" id="waterWave" style="height: 46%;"></div>
+        </div>
+        <div class="scale-platform"></div>
+      </div>
+      <div class="total-readout" id="totalReadout">Ukupno: 528 g</div>
+    </div>
+
+    <div class="bottom-pills">
+      <div class="summary-pill grain" id="grainSummaryPill">Riža: 150 g</div>
+      <div class="summary-pill water" id="waterSummaryPill">Voda: 248 g</div>
+    </div>
+  </div>
+
+  <!-- Grain Create / Edit Modal -->
+  <div class="modal-backdrop" id="grainModal">
+    <div class="modal-card">
+      <h3 class="modal-title" id="grainModalTitle">Dodaj novu žitaricu</h3>
+      <div class="field-box">
+        <label for="grainNameInput">Naziv žitarice</label>
+        <input id="grainNameInput" type="text" placeholder="npr. Proso, Heljda, Zob..." />
+      </div>
+      <div class="field-grid">
+        <div class="field-box">
+          <label for="ratioFirmInput">Čvršća (1 : x)</label>
+          <input id="ratioFirmInput" type="number" step="0.05" min="0.2" max="10" />
+        </div>
+        <div class="field-box">
+          <label for="ratioStdInput">Standardna (1 : x)</label>
+          <input id="ratioStdInput" type="number" step="0.05" min="0.2" max="10" />
+        </div>
+        <div class="field-box">
+          <label for="ratioSoftInput">Mekša (1 : x)</label>
+          <input id="ratioSoftInput" type="number" step="0.05" min="0.2" max="10" />
+        </div>
+      </div>
+      <div class="field-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="field-box">
+          <label for="washLabelInput">Naziv korekcije</label>
+          <input id="washLabelInput" type="text" placeholder="npr. Oprana riža" />
+        </div>
+        <div class="field-box">
+          <label for="washPctInput">Korekcija vode (%)</label>
+          <input id="washPctInput" type="number" step="0.5" min="-80" max="100" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-danger" id="deleteGrainBtn" type="button">Obriši</button>
+        <button class="btn-ghost" id="closeGrainModalBtn" type="button">Odustani</button>
+        <button class="btn-primary" id="saveGrainBtn" type="button">Spremi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tara & Grams Quick Modal -->
+  <div class="modal-backdrop" id="numModal">
+    <div class="modal-card">
+      <h3 class="modal-title" id="numModalTitle">Unesi vrijednost</h3>
+      <div class="field-box">
+        <label id="numModalLabel" for="numModalInput">Masa (g)</label>
+        <input id="numModalInput" type="number" step="1" min="0" max="5000" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="closeNumModalBtn" type="button">Odustani</button>
+        <button class="btn-primary" id="saveNumModalBtn" type="button">Potvrdi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup & Restore Modal -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-card">
+      <h3 class="modal-title">Backup i vraćanje recepata</h3>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Izvezi sve žitarice, omjere i postavke u JSON datoteku ili tekst, ili zalijepi/učitaj raniji backup.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" id="downloadBackupBtn" type="button">Preuzmi JSON</button>
+        <button class="btn-ghost" id="copyBackupBtn" type="button">Kopiraj JSON</button>
+        <label class="btn-ghost" style="cursor:pointer;">
+          Učitaj datoteku
+          <input id="importBackupFile" type="file" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+      <textarea id="backupJsonArea" spellcheck="false"></textarea>
+      <div class="status-note" id="backupStatus"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="closeBackupModalBtn" type="button">Zatvori</button>
+        <button class="btn-primary" id="applyBackupBtn" type="button">Vrati iz JSON-a</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "rice_cooker_state_v1";
+      // At 150 g dry rice, -23 g water corresponds to -15.33% (-23 / 150)
+      const DEFAULT_GRAINS = [
+        {
+          id: "rice",
+          name: "Riža",
+          dryLabel: "Suha riža",
+          ratios: { firm: 1.35, standard: 1.50, soft: 1.65 },
+          washLabel: "Oprana riža",
+          washPct: -15.3333
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        tare: 130,
+        dryGrams: 150,
+        texture: "soft",
+        washed: false,
+        activeGrainId: "rice",
+        grains: DEFAULT_GRAINS
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          const base = cloneDefault();
+          const grains = Array.isArray(parsed.grains) && parsed.grains.length > 0 ? parsed.grains : base.grains;
+          const activeExists = grains.some(g => g.id === parsed.activeGrainId);
+          return {
+            tare: Number.isFinite(Number(parsed.tare)) ? Math.max(0, Number(parsed.tare)) : base.tare,
+            dryGrams: Number.isFinite(Number(parsed.dryGrams)) ? Math.max(10, Math.round(Number(parsed.dryGrams))) : base.dryGrams,
+            texture: ["firm", "standard", "soft"].includes(parsed.texture) ? parsed.texture : base.texture,
+            washed: Boolean(parsed.washed),
+            activeGrainId: activeExists ? parsed.activeGrainId : grains[0].id,
+            grains: grains
+          };
+        } catch (e) {
+          return cloneDefault();
+        }
+      }
+
+      let state = loadState();
+      let editingGrainId = null;
+      let numModalMode = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getActiveGrain() {
+        return state.grains.find(g => g.id === state.activeGrainId) || state.grains[0];
+      }
+
+      function formatRatioNum(val) {
+        const n = Number(val) || 1.5;
+        return Number.isInteger(n) ? n.toFixed(1) : String(Math.round(n * 100) / 100);
+      }
+
+      function computeCalculations() {
+        const grain = getActiveGrain();
+        const ratio = Number(grain.ratios[state.texture] ?? grain.ratios.standard ?? 1.5);
+        const rawWater = state.dryGrams * ratio;
+        const pct = Number(grain.washPct || 0);
+        const deltaWater = state.washed ? Math.round((state.dryGrams * pct) / 100) : 0;
+        const finalWater = Math.max(0, Math.round(rawWater) + deltaWater);
+        const total = Math.round(state.tare) + Math.round(state.dryGrams) + finalWater;
+        return { grain, ratio, deltaWater, finalWater, total };
+      }
+
+      function render() {
+        const { grain, ratio, deltaWater, finalWater, total } = computeCalculations();
+
+        // Top bar
+        document.getElementById("tareBtn").textContent = "Tara: " + Math.round(state.tare) + " g";
+
+        // Grain selector chips
+        const grainBar = document.getElementById("grainBar");
+        grainBar.innerHTML = "";
+        state.grains.forEach(g => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "grain-chip" + (g.id === grain.id ? " active" : "");
+          btn.textContent = g.name;
+          btn.addEventListener("click", () => {
+            state.activeGrainId = g.id;
+            saveState();
+            render();
+          });
+          grainBar.appendChild(btn);
+        });
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "grain-chip add-chip";
+        addBtn.textContent = "+ Nova žitarica";
+        addBtn.addEventListener("click", () => openGrainModal(null));
+        grainBar.appendChild(addBtn);
+
+        // Ring & dry weight
+        const maxRing = 600;
+        const frac = Math.min(1, Math.max(0.04, state.dryGrams / maxRing));
+        const circumference = 2 * Math.PI * 41;
+        document.getElementById("ringProgress").setAttribute("stroke-dashoffset", String(circumference * (1 - frac)));
+        document.getElementById("ringGrams").textContent = String(state.dryGrams);
+        document.getElementById("dryGramsText").textContent = String(state.dryGrams);
+        document.getElementById("dryLabel").textContent = grain.dryLabel || ("Suha " + grain.name.toLowerCase());
+
+        // Texture buttons
+        document.querySelectorAll("#textureSeg .tex-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tex === state.texture);
+        });
+
+        // Ratio display
+        const grainSlug = grain.name.toLowerCase();
+        document.getElementById("ratioTitle").textContent = "Omjer (" + grainSlug + " : voda)";
+        document.getElementById("ratioPill").textContent = "1 : " + formatRatioNum(ratio);
+
+        // Wash / soak correction toggle
+        const pct = Number(grain.washPct || 0);
+        const previewDelta = Math.round((state.dryGrams * pct) / 100);
+        const signStr = previewDelta > 0 ? "+" + previewDelta : String(previewDelta);
+        document.getElementById("washLabelText").textContent = grain.washLabel || "Korekcija vode";
+        document.getElementById("washDeltaText").textContent = "(" + signStr + " g vode)";
+        document.getElementById("washToggle").classList.toggle("on", state.washed);
+
+        // Scale visual & total
+        const waterFillPct = Math.min(82, Math.max(18, Math.round((finalWater / 700) * 100)));
+        document.getElementById("waterWave").style.height = waterFillPct + "%";
+        document.getElementById("totalReadout").textContent = "Ukupno: " + total + " g";
+
+        // Bottom pills
+        document.getElementById("grainSummaryPill").textContent = grain.name + ": " + state.dryGrams + " g";
+        document.getElementById("waterSummaryPill").textContent = "Voda: " + finalWater + " g";
+      }
+
+      // Stepper & texture bindings
+      document.getElementById("plusBtn").addEventListener("click", () => {
+        state.dryGrams = Math.min(2500, state.dryGrams + 10);
+        saveState();
+        render();
+      });
+      document.getElementById("minusBtn").addEventListener("click", () => {
+        state.dryGrams = Math.max(10, state.dryGrams - 10);
+        saveState();
+        render();
+      });
+      document.querySelectorAll("#textureSeg .tex-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.texture = btn.dataset.tex;
+          saveState();
+          render();
+        });
+      });
+      document.getElementById("washToggle").addEventListener("click", () => {
+        state.washed = !state.washed;
+        saveState();
+        render();
+      });
+
+      // Number modal for Tara, Dry grams, or active ratio
+      const numModal = document.getElementById("numModal");
+      const numInput = document.getElementById("numModalInput");
+
+      function openNumModal(mode) {
+        numModalMode = mode;
+        const titleEl = document.getElementById("numModalTitle");
+        const labelEl = document.getElementById("numModalLabel");
+        if (mode === "tare") {
+          titleEl.textContent = "Masa posude (Tara)";
+          labelEl.textContent = "Tara (g)";
+          numInput.step = "1";
+          numInput.value = String(state.tare);
+        } else if (mode === "dry") {
+          titleEl.textContent = "Suha masa žitarice";
+          labelEl.textContent = "Masa (g)";
+          numInput.step = "5";
+          numInput.value = String(state.dryGrams);
+        } else if (mode === "ratio") {
+          const grain = getActiveGrain();
+          titleEl.textContent = "Omjer vode (" + grain.name + ")";
+          labelEl.textContent = "Dijelovi vode na 1 dio žitarice";
+          numInput.step = "0.05";
+          numInput.value = String(grain.ratios[state.texture] ?? 1.5);
+        }
+        numModal.classList.add("open");
+        setTimeout(() => numInput.focus(), 40);
+      }
+
+      document.getElementById("tareBtn").addEventListener("click", () => openNumModal("tare"));
+      document.getElementById("directGramsBtn").addEventListener("click", () => openNumModal("dry"));
+      document.getElementById("ratioPill").addEventListener("click", () => openNumModal("ratio"));
+      document.getElementById("closeNumModalBtn").addEventListener("click", () => numModal.classList.remove("open"));
+      document.getElementById("saveNumModalBtn").addEventListener("click", () => {
+        const val = Number(numInput.value);
+        if (!Number.isFinite(val) || val < 0) return;
+        if (numModalMode === "tare") {
+          state.tare = Math.round(val);
+        } else if (numModalMode === "dry") {
+          state.dryGrams = Math.max(10, Math.round(val));
+        } else if (numModalMode === "ratio") {
+          const grain = getActiveGrain();
+          grain.ratios[state.texture] = Math.max(0.2, Math.round(val * 100) / 100);
+        }
+        saveState();
+        numModal.classList.remove("open");
+        render();
+      });
+
+      // Grain modal (Create & Edit including Riža)
+      const grainModal = document.getElementById("grainModal");
+      function openGrainModal(grainObj) {
+        editingGrainId = grainObj ? grainObj.id : null;
+        document.getElementById("grainModalTitle").textContent = grainObj ? ("Uredi: " + grainObj.name) : "Dodaj novu žitaricu";
+        document.getElementById("grainNameInput").value = grainObj ? grainObj.name : "";
+        document.getElementById("ratioFirmInput").value = grainObj ? grainObj.ratios.firm : "1.35";
+        document.getElementById("ratioStdInput").value = grainObj ? grainObj.ratios.standard : "1.50";
+        document.getElementById("ratioSoftInput").value = grainObj ? grainObj.ratios.soft : "1.65";
+        document.getElementById("washLabelInput").value = grainObj ? (grainObj.washLabel || "Oprana žitarica") : "Oprana žitarica";
+        document.getElementById("washPctInput").value = grainObj ? String(Math.round(Number(grainObj.washPct || 0) * 10) / 10) : "-15";
+        document.getElementById("deleteGrainBtn").style.display = state.grains.length > 1 ? "inline-flex" : "none";
+        grainModal.classList.add("open");
+      }
+
+      document.getElementById("editGrainBtn").addEventListener("click", () => openGrainModal(getActiveGrain()));
+      document.getElementById("closeGrainModalBtn").addEventListener("click", () => grainModal.classList.remove("open"));
+
+      document.getElementById("saveGrainBtn").addEventListener("click", () => {
+        const name = (document.getElementById("grainNameInput").value || "").trim();
+        if (!name) return;
+        const firm = Math.max(0.2, Number(document.getElementById("ratioFirmInput").value) || 1.35);
+        const standard = Math.max(0.2, Number(document.getElementById("ratioStdInput").value) || 1.50);
+        const soft = Math.max(0.2, Number(document.getElementById("ratioSoftInput").value) || 1.65);
+        const washLabel = (document.getElementById("washLabelInput").value || "").trim() || "Korekcija vode";
+        const washPct = Number(document.getElementById("washPctInput").value) || 0;
+
+        if (editingGrainId) {
+          const target = state.grains.find(g => g.id === editingGrainId);
+          if (target) {
+            target.name = name;
+            target.dryLabel = "Suha " + name.toLowerCase();
+            target.ratios = { firm, standard, soft };
+            target.washLabel = washLabel;
+            target.washPct = washPct;
+          }
+        } else {
+          const newId = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString(36);
+          state.grains.push({
+            id: newId,
+            name: name,
+            dryLabel: "Suha " + name.toLowerCase(),
+            ratios: { firm, standard, soft },
+            washLabel: washLabel,
+            washPct: washPct
+          });
+          state.activeGrainId = newId;
+        }
+        saveState();
+        grainModal.classList.remove("open");
+        render();
+      });
+
+      document.getElementById("deleteGrainBtn").addEventListener("click", () => {
+        if (!editingGrainId || state.grains.length <= 1) return;
+        state.grains = state.grains.filter(g => g.id !== editingGrainId);
+        if (state.activeGrainId === editingGrainId) {
+          state.activeGrainId = state.grains[0].id;
+        }
+        saveState();
+        grainModal.classList.remove("open");
+        render();
+      });
+
+      // Backup & Restore modal
+      const backupModal = document.getElementById("backupModal");
+      const backupArea = document.getElementById("backupJsonArea");
+      const backupStatus = document.getElementById("backupStatus");
+
+      function openBackupModal() {
+        const payload = {
+          app: "rice-cooker",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        backupArea.value = JSON.stringify(payload, null, 2);
+        backupStatus.textContent = "";
+        backupModal.classList.add("open");
+      }
+
+      document.getElementById("openBackupBtn").addEventListener("click", openBackupModal);
+      document.getElementById("closeBackupModalBtn").addEventListener("click", () => backupModal.classList.remove("open"));
+
+      document.getElementById("downloadBackupBtn").addEventListener("click", () => {
+        const blob = new Blob([backupArea.value], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "rice-cooker-recepti-backup.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        backupStatus.textContent = "Backup JSON spremljen.";
+      });
+
+      document.getElementById("copyBackupBtn").addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(backupArea.value);
+          } else {
+            backupArea.select();
+            document.execCommand("copy");
+          }
+          backupStatus.textContent = "JSON kopiran u međuspremnik.";
+        } catch (e) {
+          backupStatus.textContent = "Označi tekst i kopiraj ručno.";
+        }
+      });
+
+      document.getElementById("importBackupFile").addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          backupArea.value = String(reader.result || "");
+          backupStatus.textContent = "Datoteka učitana — klikni 'Vrati iz JSON-a'.";
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("applyBackupBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(backupArea.value);
+          const candidate = parsed && parsed.data ? parsed.data : parsed;
+          if (!candidate || !Array.isArray(candidate.grains) || candidate.grains.length === 0) {
+            backupStatus.textContent = "Neispravan format backupa.";
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(candidate));
+          state = loadState();
+          render();
+          backupStatus.textContent = "Recepti i postavke uspješno vraćeni.";
+        } catch (e) {
+          backupStatus.textContent = "Greška u JSON sintaksi.";
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
