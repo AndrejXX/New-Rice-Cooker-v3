@@ -1,1 +1,73 @@
-test
+name: Build Signed Rice Cooker APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync root files into Android project structure
+        run: |
+          mkdir -p app/src/main/java/hr/ricecooker/app
+          mkdir -p app/src/main/assets
+          mkdir -p app/keystore
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "app/src/main/res/${d}"
+          done
+
+          [ -f "app.build.gradle" ] && cp -f "app.build.gradle" "app/build.gradle"
+          [ -f "AndroidManifest.xml" ] && cp -f "AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
+          [ -f "MainActivity.java" ] && cp -f "MainActivity.java" "app/src/main/java/hr/ricecooker/app/MainActivity.java"
+          [ -f "index.html" ] && cp -f "index.html" "app/src/main/assets/index.html"
+          [ -f "ricecooker.jks.b64" ] && cp -f "ricecooker.jks.b64" "app/keystore/ricecooker.jks.b64"
+
+          if [ -f "ic_launcher.png" ]; then
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              cp -f "ic_launcher.png" "app/src/main/res/${d}/ic_launcher.png"
+              cp -f "ic_launcher.png" "app/src/main/res/${d}/ic_launcher_round.png"
+              cp -f "ic_launcher.png" "app/src/main/res/${d}/ic_launcher_foreground.png"
+            done
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Materialize signing keystore
+        env:
+          RC_KEYSTORE_B64: ${{ secrets.RC_KEYSTORE_B64 }}
+        run: |
+          mkdir -p app/keystore
+          if [ -n "$RC_KEYSTORE_B64" ]; then
+            echo "$RC_KEYSTORE_B64" | base64 -d > app/keystore/ricecooker.jks
+          elif [ -f "app/keystore/ricecooker.jks.b64" ]; then
+            base64 -d app/keystore/ricecooker.jks.b64 > app/keystore/ricecooker.jks
+          fi
+
+      - name: Build Release APK
+        env:
+          RC_STORE_PASSWORD: ${{ secrets.RC_STORE_PASSWORD }}
+          RC_KEY_ALIAS: ${{ secrets.RC_KEY_ALIAS }}
+          RC_KEY_PASSWORD: ${{ secrets.RC_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew 2>/dev/null || true
+          gradle assembleRelease --stacktrace
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rice-cooker-release-apk
+          path: app/build/outputs/apk/release/*.apk
