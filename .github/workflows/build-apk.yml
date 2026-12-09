@@ -48,16 +48,21 @@ jobs:
         with:
           packages: platform-tools platforms;android-35 build-tools;35.0.0
 
-      - name: Materialize signing keystore
+      - name: Materialize and verify signing keystore
         env:
           RC_KEYSTORE_B64: ${{ secrets.RC_KEYSTORE_B64 }}
+          RC_STORE_PASSWORD: ${{ secrets.RC_STORE_PASSWORD }}
+          RC_KEY_ALIAS: ${{ secrets.RC_KEY_ALIAS }}
         run: |
           mkdir -p app/keystore
           if [ -n "$RC_KEYSTORE_B64" ]; then
-            echo "$RC_KEYSTORE_B64" | base64 -d > app/keystore/ricecooker.jks
+            echo "$RC_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > app/keystore/ricecooker.jks
           elif [ -f "app/keystore/ricecooker.jks.b64" ]; then
-            base64 -d app/keystore/ricecooker.jks.b64 > app/keystore/ricecooker.jks
+            tr -d '\r\n ' < app/keystore/ricecooker.jks.b64 | base64 -d > app/keystore/ricecooker.jks
           fi
+          STORE_PASS="${RC_STORE_PASSWORD:-RiceCooker2026!}"
+          KEY_ALIAS="${RC_KEY_ALIAS:-ricecooker_key}"
+          keytool -list -keystore app/keystore/ricecooker.jks -storepass "$STORE_PASS" -alias "$KEY_ALIAS"
 
       - name: Build Release APK
         env:
