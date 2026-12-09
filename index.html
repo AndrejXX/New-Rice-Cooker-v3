@@ -181,18 +181,24 @@
       gap: 9px;
     }
     .grain-label-btn {
-      background: transparent;
-      border: none;
-      padding: 0;
-      margin: 0;
+      position: relative;
+      z-index: 5;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 999px;
+      padding: 4px 11px;
+      margin: 0 0 2px 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      color: var(--text-soft);
-      font-size: 13.5px;
-      font-weight: 600;
+      gap: 6px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       align-self: flex-start;
+    }
+    .grain-label-btn:active {
+      transform: scale(0.97);
     }
     .grain-label-btn .caret {
       font-size: 10px;
@@ -658,7 +664,7 @@
           <!-- Right Controls -->
           <div class="right-controls">
             <button class="grain-label-btn" id="grainSwitcherBtn" type="button">
-              <span id="dryGrainTitle">Suha riža</span>
+              <span id="dryGrainTitle">Riža</span>
               <span class="caret">▾</span>
             </button>
 
@@ -796,6 +802,7 @@
       <div class="grain-list" id="grainListContainer"></div>
 
       <div class="modal-actions">
+        <button class="btn-danger" id="resetAllEntriesBtn" type="button">Obriši cijeli unos</button>
         <button class="btn-ghost" id="closeHubBtn" type="button">Zatvori</button>
         <button class="btn-primary" id="newGrainBtn" type="button">+ Nova žitarica</button>
       </div>
@@ -894,7 +901,6 @@
           {
             id: "rice",
             name: "Riža",
-            dryLabel: "Suha riža",
             ratios: { firm: 1.35, standard: 1.50, soft: 1.65 },
             washLabel: "Oprana riža",
             washPct: -15.3333
@@ -1003,7 +1009,7 @@
         document.getElementById("dialArcCyan").setAttribute("stroke-dashoffset", String(circ - cyanLen));
 
         // Labels & Texture
-        document.getElementById("dryGrainTitle").textContent = grain.dryLabel || ("Suha " + grain.name.toLowerCase());
+        document.getElementById("dryGrainTitle").textContent = grain.name;
         document.querySelectorAll("#textureBar .tex-opt").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.tex === state.texture);
         });
@@ -1069,7 +1075,7 @@
           numInput.step = "1";
           numInput.value = String(state.tare);
         } else if (mode === "dry") {
-          title.textContent = "Suha masa žitarice";
+          title.textContent = "Masa žitarice";
           label.textContent = "Masa (g)";
           numInput.step = "5";
           numInput.value = String(state.dryGrams);
@@ -1140,23 +1146,24 @@
           });
           actionsWrap.appendChild(editBtn);
 
-          if (g.id !== "rice" && state.grains.length > 1) {
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "icon-del-btn";
-            delBtn.textContent = "Obriši";
-            delBtn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              state.grains = state.grains.filter(item => item.id !== g.id);
-              if (state.activeGrainId === g.id) {
-                state.activeGrainId = state.grains[0].id;
-              }
-              saveState();
-              renderHubList();
-              render();
-            });
-            actionsWrap.appendChild(delBtn);
-          }
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-del-btn";
+          delBtn.textContent = "Obriši";
+          delBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.grains = state.grains.filter(item => item.id !== g.id);
+            if (state.grains.length === 0) {
+              state.grains = cloneDefault().grains;
+            }
+            if (!state.grains.some(item => item.id === state.activeGrainId)) {
+              state.activeGrainId = state.grains[0].id;
+            }
+            saveState();
+            renderHubList();
+            render();
+          });
+          actionsWrap.appendChild(delBtn);
 
           row.appendChild(main);
           row.appendChild(actionsWrap);
@@ -1190,7 +1197,7 @@
         document.getElementById("fRatioSoft").value = grainObj ? grainObj.ratios.soft : "1.65";
         document.getElementById("fWashLabel").value = grainObj ? (grainObj.washLabel || "Oprana žitarica") : "Oprana žitarica";
         document.getElementById("fWashPct").value = grainObj ? String(Math.round(Number(grainObj.washPct || 0) * 10) / 10) : "-15";
-        document.getElementById("deleteGrainBtn").style.display = (grainObj && state.grains.length > 1) ? "inline-flex" : "none";
+        document.getElementById("deleteGrainBtn").style.display = grainObj ? "inline-flex" : "none";
         grainFormModal.classList.add("open");
       }
 
@@ -1208,7 +1215,6 @@
           const target = state.grains.find(g => g.id === editingGrainId);
           if (target) {
             target.name = name;
-            target.dryLabel = "Suha " + name.toLowerCase();
             target.ratios = { firm, standard, soft };
             target.washLabel = washLabel;
             target.washPct = washPct;
@@ -1218,7 +1224,6 @@
           state.grains.push({
             id: newId,
             name,
-            dryLabel: "Suha " + name.toLowerCase(),
             ratios: { firm, standard, soft },
             washLabel,
             washPct
@@ -1231,13 +1236,25 @@
       });
 
       document.getElementById("deleteGrainBtn").addEventListener("click", () => {
-        if (!editingGrainId || state.grains.length <= 1) return;
+        if (!editingGrainId) return;
         state.grains = state.grains.filter(g => g.id !== editingGrainId);
-        if (state.activeGrainId === editingGrainId) {
+        if (state.grains.length === 0) {
+          state.grains = cloneDefault().grains;
+        }
+        if (!state.grains.some(g => g.id === state.activeGrainId)) {
           state.activeGrainId = state.grains[0].id;
         }
         saveState();
         grainFormModal.classList.remove("open");
+        render();
+      });
+
+      document.getElementById("resetAllEntriesBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("rice_cooker_state_v1");
+        state = cloneDefault();
+        saveState();
+        hubModal.classList.remove("open");
         render();
       });
 
