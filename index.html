@@ -1114,7 +1114,7 @@
       function renderHubList() {
         const box = document.getElementById("grainListContainer");
         box.innerHTML = "";
-        state.grains.forEach(g => {
+        state.grains.forEach((g, idx) => {
           const row = document.createElement("div");
           row.className = "grain-item" + (g.id === state.activeGrainId ? " selected" : "");
 
@@ -1133,7 +1133,41 @@
           const actionsWrap = document.createElement("div");
           actionsWrap.style.display = "flex";
           actionsWrap.style.alignItems = "center";
-          actionsWrap.style.gap = "6px";
+          actionsWrap.style.gap = "5px";
+
+          if (idx > 0) {
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "icon-small-btn";
+            upBtn.title = "Pomakni gore";
+            upBtn.textContent = "↑";
+            upBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const moved = state.grains.splice(idx, 1)[0];
+              state.grains.splice(idx - 1, 0, moved);
+              saveState();
+              renderHubList();
+              render();
+            });
+            actionsWrap.appendChild(upBtn);
+          }
+
+          if (idx < state.grains.length - 1) {
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "icon-small-btn";
+            downBtn.title = "Pomakni dolje";
+            downBtn.textContent = "↓";
+            downBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const moved = state.grains.splice(idx, 1)[0];
+              state.grains.splice(idx + 1, 0, moved);
+              saveState();
+              renderHubList();
+              render();
+            });
+            actionsWrap.appendChild(downBtn);
+          }
 
           const editBtn = document.createElement("button");
           editBtn.type = "button";
