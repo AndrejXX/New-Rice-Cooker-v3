@@ -3,419 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rice Cooker</title>
+  <title>Rice cooker</title>
   <style>
     :root {
-      --bg: #070b0a;
-      --panel: #0d1412;
-      --panel-2: #121c19;
-      --border: #1e332c;
-      --border-bright: #2dd4bf;
-      --accent: #10b981;
-      --accent-2: #14b8a6;
-      --accent-soft: rgba(16, 185, 129, 0.16);
-      --text: #eef5f2;
-      --muted: #93a8a0;
+      --bg: #070c0b;
+      --card-top: #0d1715;
+      --card-bot: #09100e;
+      --card-border: #234239;
+      --mint: #34d399;
+      --mint-dark: #051610;
+      --cyan: #38bdf8;
+      --teal-border: #248f82;
+      --text: #f1f6f4;
+      --text-soft: #c5d1cd;
+      --muted: #8b9a95;
       --danger: #f87171;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
     }
-    .app {
-      max-width: 520px;
+    .screen {
+      max-width: 480px;
+      min-height: 100vh;
       margin: 0 auto;
-      padding: 14px 14px 28px;
+      padding: 14px 14px 18px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 14px;
     }
-    .topbar {
+    /* Header */
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 2px;
+      padding: 2px 2px 0;
     }
-    .brand {
+    .title-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 24px;
+    }
+    .app-title {
+      font-size: 25px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: #ffffff;
+      margin: 0;
+      line-height: 1.1;
     }
-    .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+    .pot-icon-btn {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      margin: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent);
-      font-size: 16px;
+      cursor: pointer;
+      color: #e5ece9;
+      border-radius: 8px;
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
+    .pot-icon-btn:active {
+      opacity: 0.7;
     }
-    .pill-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1.5px solid var(--accent);
+    .tare-pill {
+      background: rgba(13, 24, 21, 0.92);
+      border: 1.5px solid #2b8a6d;
+      color: #eef5f2;
       border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 13px;
+      padding: 7px 16px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      letter-spacing: 0.01em;
     }
-    .pill-btn.secondary {
-      border-color: var(--border);
-      color: var(--muted);
-      padding: 7px 11px;
+    .tare-pill:active {
+      transform: scale(0.98);
     }
-    .card {
-      background: linear-gradient(180deg, rgba(16, 26, 23, 0.96) 0%, rgba(10, 16, 14, 0.98) 100%);
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
+
+    /* Main Unified Card */
+    .main-card {
+      flex: 1;
+      background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+      border: 1.5px solid var(--card-border);
+      border-radius: 24px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .controls-section {
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .top-dial-row {
+      display: flex;
+      align-items: center;
       gap: 14px;
     }
-    .grain-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .grain-bar::-webkit-scrollbar { display: none; }
-    .grain-chip {
-      flex: 0 0 auto;
-      background: var(--panel-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .grain-chip.active {
-      background: var(--accent-soft);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-    .grain-chip.add-chip {
-      border-style: dashed;
-      border-color: var(--accent-2);
-      color: var(--accent);
-    }
-    .top-weight-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .ring-wrap {
+    .dial-box {
       position: relative;
-      width: 96px;
-      height: 96px;
-      flex: 0 0 96px;
+      width: 114px;
+      height: 114px;
+      flex: 0 0 114px;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
-    .ring-svg {
-      width: 96px;
-      height: 96px;
-      transform: rotate(-90deg);
-    }
-    .ring-label {
-      position: absolute;
-      text-align: center;
-      line-height: 1.05;
-    }
-    .ring-num {
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--text);
+    .dial-svg {
+      width: 114px;
+      height: 114px;
       display: block;
     }
-    .ring-unit {
-      font-size: 11px;
+    .dial-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      padding-top: 43px;
+      gap: 2px;
+      pointer-events: none;
+    }
+    .dial-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .dial-unit {
+      font-size: 14px;
+      font-weight: 500;
       color: var(--muted);
     }
-    .weight-controls {
+
+    .right-controls {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
-    .sub-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .sub-label {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .mini-edit-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .grams-stepper-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .big-grams-btn {
+    .grain-label-btn {
       background: transparent;
       border: none;
-      color: var(--text);
-      font-size: 32px;
-      font-weight: 800;
       padding: 0;
-      cursor: pointer;
-      line-height: 1;
-    }
-    .big-grams-unit {
-      font-size: 17px;
-      color: var(--muted);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-soft);
+      font-size: 13.5px;
       font-weight: 600;
-      margin-left: 2px;
+      cursor: pointer;
+      align-self: flex-start;
     }
-    .step-btns {
+    .grain-label-btn .caret {
+      font-size: 10px;
+      color: var(--mint);
+      opacity: 0.85;
+    }
+    .grams-row {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
-    .step-btn {
-      width: 44px;
-      height: 36px;
-      border-radius: 12px;
-      font-size: 20px;
+    .grams-display-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 12px;
+      cursor: pointer;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .grams-big {
+      font-size: 34px;
       font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .grams-g {
+      font-size: 22px;
+      font-weight: 700;
+      color: #e2ebe7;
+    }
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-plus {
+      width: 48px;
+      height: 40px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(180deg, #4ade80 0%, #2dd4bf 100%);
+      color: #051610;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
-    .step-btn.plus {
-      background: var(--accent);
-      color: #04130d;
-      border: none;
-    }
-    .step-btn.minus {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .texture-seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 3px;
-      gap: 3px;
-    }
-    .tex-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 11px;
-      padding: 8px 6px;
-      font-size: 13px;
+    .btn-minus {
+      width: 48px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1.5px solid #228b82;
+      background: #0e1816;
+      color: #eef5f2;
+      font-size: 22px;
       font-weight: 700;
+      line-height: 1;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .tex-btn.active {
-      background: var(--accent);
-      color: #04130d;
+    .btn-plus:active, .btn-minus:active {
+      transform: scale(0.95);
     }
-    .meta-row {
+
+    /* Texture Segmented Control */
+    .texture-pill-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.95fr;
+      background: #121b19;
+      border-radius: 999px;
+      padding: 3px;
+      align-items: center;
+    }
+    .tex-opt {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c2ceca;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .tex-opt.active {
+      background: #34d399;
+      color: #051610;
+    }
+
+    /* Ratio & Wash Rows */
+    .ratio-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding-top: 2px;
     }
-    .meta-title {
+    .row-caption {
       font-size: 15px;
-      color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
+      color: var(--text-soft);
     }
-    .ratio-pill {
-      background: var(--accent-soft);
-      border: 1.5px solid var(--accent);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 7px 14px;
+    .ratio-badge {
+      background: #0d1916;
+      border: 1.5px solid #297a63;
+      border-radius: 13px;
+      padding: 7px 16px;
       font-size: 15px;
       font-weight: 800;
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
+      letter-spacing: 0.02em;
     }
-    .switch-row {
+    .wash-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .switch-label {
+    .wash-caption {
       font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .switch-sub {
-      color: var(--muted);
       font-weight: 500;
-      font-size: 13.5px;
+      color: var(--text-soft);
     }
-    .toggle {
+    .wash-delta {
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .switch-track {
       position: relative;
-      width: 52px;
+      width: 54px;
       height: 30px;
       border-radius: 999px;
-      background: #27332f;
-      border: 1px solid var(--border);
+      background: #18201e;
+      border: 1px solid #2f3d3a;
       cursor: pointer;
-      flex: 0 0 52px;
-      transition: background 0.18s ease;
+      flex: 0 0 54px;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
-    .toggle.on {
-      background: var(--accent);
-      border-color: var(--accent);
+    .switch-track.on {
+      background: rgba(52, 211, 153, 0.28);
+      border-color: #34d399;
     }
-    .toggle::after {
-      content: "";
+    .switch-thumb {
       position: absolute;
       top: 3px;
       left: 3px;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #ffffff;
-      transition: transform 0.18s ease;
+      background: #cbd5e1;
+      transition: transform 0.18s ease, background 0.18s ease;
     }
-    .toggle.on::after {
-      transform: translateX(22px);
+    .switch-track.on .switch-thumb {
+      transform: translateX(24px);
+      background: #34d399;
     }
-    .scale-stage {
-      padding: 12px 6px 4px;
+
+    /* Divider & Scale Stage */
+    .card-divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(45, 212, 191, 0.03), rgba(45, 212, 191, 0.14), rgba(45, 212, 191, 0.03));
+      width: 100%;
+    }
+    .scale-section {
+      flex: 1;
+      padding: 12px 16px 22px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-    .scale-graphic {
-      position: relative;
-      width: 240px;
-      height: 176px;
-      display: flex;
       align-items: center;
       justify-content: center;
+      gap: 10px;
     }
-    .hud-reticle {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 1px dashed rgba(45, 212, 191, 0.25);
+    .hud-stage-svg {
+      width: 276px;
+      height: 204px;
+      max-width: 100%;
+      display: block;
     }
-    .pot-illustration {
-      position: relative;
-      width: 128px;
-      height: 92px;
-      border-radius: 14px 14px 26px 26px;
-      border: 2.5px solid var(--accent-2);
-      background: rgba(14, 24, 21, 0.85);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      margin-bottom: 18px;
-    }
-    .water-wave {
-      width: 100%;
-      background: linear-gradient(180deg, rgba(45, 212, 191, 0.42), rgba(16, 185, 129, 0.58));
-      border-top: 2px solid var(--accent-2);
-      transition: height 0.2s ease;
-    }
-    .scale-platform {
-      position: absolute;
-      bottom: 8px;
-      width: 146px;
-      height: 12px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(45, 212, 191, 0.55);
-      background: rgba(20, 184, 166, 0.14);
-    }
-    .total-readout {
-      font-size: 36px;
+    .total-label {
+      font-size: 35px;
       font-weight: 800;
+      color: #ffffff;
       letter-spacing: -0.02em;
       text-align: center;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
     }
-    .bottom-pills {
+
+    /* Bottom Summary Pills */
+    .bottom-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: auto;
+      gap: 12px;
     }
-    .summary-pill {
-      background: var(--panel);
+    .bottom-pill {
+      background: #0b1311;
       border-radius: 999px;
-      padding: 12px 14px;
+      padding: 13px 14px;
       text-align: center;
       font-size: 16px;
       font-weight: 700;
+      color: #f1f6f4;
       font-variant-numeric: tabular-nums;
+      cursor: pointer;
     }
-    .summary-pill.grain {
-      border: 1.5px solid var(--accent);
-      color: var(--text);
+    .bottom-pill.left {
+      border: 1.5px solid #26896b;
     }
-    .summary-pill.water {
-      border: 1.5px solid var(--accent-2);
-      color: var(--text);
+    .bottom-pill.right {
+      border: 1.5px solid #1d7994;
     }
+    .bottom-pill:active {
+      transform: scale(0.98);
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 100;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
     .modal-card {
       width: 100%;
-      max-width: 440px;
-      background: #101815;
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
+      max-width: 430px;
+      background: #0e1715;
+      border: 1.5px solid #26483e;
+      border-radius: 22px;
       padding: 18px;
       display: flex;
       flex-direction: column;
@@ -423,14 +427,69 @@
       max-height: 88vh;
       overflow-y: auto;
     }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .modal-title {
+      margin: 0;
       font-size: 18px;
       font-weight: 800;
-      margin: 0;
+      color: #ffffff;
     }
-    .field-grid {
+    .grain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grain-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #121e1b;
+      border: 1px solid #213c34;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .grain-item.selected {
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.12);
+    }
+    .grain-item-main {
+      flex: 1;
+      cursor: pointer;
+    }
+    .grain-item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .grain-item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .icon-small-btn {
+      background: #0b1311;
+      border: 1px solid #294c42;
+      color: var(--text-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .field-grid-3 {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
     .field-box {
@@ -445,16 +504,17 @@
     }
     .field-box input, textarea {
       width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: #070c0b;
+      color: #ffffff;
+      border: 1px solid #26483e;
+      border-radius: 11px;
       padding: 9px 10px;
       font-size: 14px;
       font-weight: 700;
+      user-select: text;
     }
     textarea {
-      min-height: 130px;
+      min-height: 125px;
       font-family: monospace;
       font-size: 12px;
       font-weight: 500;
@@ -463,178 +523,302 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 4px;
       flex-wrap: wrap;
+      margin-top: 2px;
     }
     .btn-ghost {
-      background: var(--panel-2);
+      background: #121e1b;
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid #26483e;
       border-radius: 12px;
       padding: 9px 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .btn-primary {
-      background: var(--accent);
-      color: #04130d;
+      background: #34d399;
+      color: #051610;
       border: none;
       border-radius: 12px;
       padding: 9px 16px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-danger {
-      background: rgba(248, 113, 113, 0.16);
+      background: rgba(248, 113, 113, 0.14);
       color: var(--danger);
-      border: 1px solid rgba(248, 113, 113, 0.45);
+      border: 1px solid rgba(248, 113, 113, 0.4);
       border-radius: 12px;
       padding: 9px 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       margin-right: auto;
     }
     .status-note {
       font-size: 12px;
-      color: var(--accent);
+      color: #34d399;
       min-height: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <span class="brand-icon">🍲</span>
-        <span>Rice cooker</span>
-      </div>
-      <div class="top-actions">
-        <button class="pill-btn secondary" id="openBackupBtn" type="button">Backup</button>
-        <button class="pill-btn" id="tareBtn" type="button">Tara: 130 g</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="grain-bar" id="grainBar"></div>
-
-      <div class="top-weight-row">
-        <div class="ring-wrap">
-          <svg class="ring-svg" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="41" fill="none" stroke="#1a2924" stroke-width="8" />
-            <circle id="ringProgress" cx="50" cy="50" r="41" fill="none" stroke="#10b981" stroke-width="8"
-              stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="160" />
+  <div class="screen">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="title-group">
+        <h1 class="app-title">Rice cooker</h1>
+        <button class="pot-icon-btn" id="openMenuBtn" type="button" title="Žitarice i Backup" aria-label="Žitarice i Backup">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6" />
+            <path d="M6 7h12" />
+            <path d="M4 10h16" />
+            <path d="M6 10v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6" />
+            <circle cx="12" cy="14.5" r="1.5" />
           </svg>
-          <div class="ring-label">
-            <span class="ring-num" id="ringGrams">150</span>
-            <span class="ring-unit">g</span>
-          </div>
-        </div>
+        </button>
+      </div>
+      <button class="tare-pill" id="tareBtn" type="button">Tara: 130 g</button>
+    </header>
 
-        <div class="weight-controls">
-          <div class="sub-label-row">
-            <span class="sub-label" id="dryLabel">Suha riža</span>
-            <button class="mini-edit-btn" id="editGrainBtn" type="button">✎ Uredi</button>
-          </div>
-          <div class="grams-stepper-row">
-            <button class="big-grams-btn" id="directGramsBtn" type="button">
-              <span id="dryGramsText">150</span><span class="big-grams-unit">g</span>
-            </button>
-            <div class="step-btns">
-              <button class="step-btn plus" id="plusBtn" type="button">+</button>
-              <button class="step-btn minus" id="minusBtn" type="button">−</button>
+    <!-- Main Unified Card -->
+    <main class="main-card">
+      <section class="controls-section">
+        <div class="top-dial-row">
+          <!-- Circular Tick Gauge -->
+          <div class="dial-box" id="dialBox" title="Unesi masu">
+            <svg class="dial-svg" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="arcMint" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#2dd4bf" />
+                </linearGradient>
+                <linearGradient id="arcCyan" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#2dd4bf" />
+                </linearGradient>
+              </defs>
+              <!-- Outer thin border circle -->
+              <circle cx="60" cy="60" r="55" fill="none" stroke="#1c352e" stroke-width="1.5" />
+              <!-- Inner subtle ring -->
+              <circle cx="60" cy="60" r="41" fill="#091210" stroke="#182d27" stroke-width="1" />
+              <!-- Radial ticks container -->
+              <g id="dialTicks"></g>
+              <!-- Base track -->
+              <circle cx="60" cy="60" r="49" fill="none" stroke="#152822" stroke-width="4.5" />
+              <!-- Left cyan arc -->
+              <circle id="dialArcCyan" cx="60" cy="60" r="49" fill="none" stroke="url(#arcCyan)" stroke-width="4.5"
+                stroke-linecap="round" stroke-dasharray="307.88" stroke-dashoffset="185" transform="rotate(135 60 60)" />
+              <!-- Top-right emerald arc -->
+              <circle id="dialArcMint" cx="60" cy="60" r="49" fill="none" stroke="url(#arcMint)" stroke-width="4.5"
+                stroke-linecap="round" stroke-dasharray="307.88" stroke-dashoffset="220" transform="rotate(-90 60 60)" />
+            </svg>
+            <div class="dial-center-text">
+              <span class="dial-val" id="dialGrams">150</span>
+              <span class="dial-unit">g</span>
             </div>
           </div>
 
-          <div class="texture-seg" id="textureSeg">
-            <button class="tex-btn" data-tex="firm" type="button">Čvršća</button>
-            <button class="tex-btn" data-tex="standard" type="button">Standardna</button>
-            <button class="tex-btn active" data-tex="soft" type="button">Mekša</button>
+          <!-- Right Controls -->
+          <div class="right-controls">
+            <button class="grain-label-btn" id="grainSwitcherBtn" type="button">
+              <span id="dryGrainTitle">Suha riža</span>
+              <span class="caret">▾</span>
+            </button>
+
+            <div class="grams-row">
+              <button class="grams-display-btn" id="gramsDisplayBtn" type="button">
+                <span class="grams-big" id="bigGrams">150</span>
+                <span class="grams-g">g</span>
+              </button>
+              <div class="stepper-group">
+                <button class="btn-plus" id="plusBtn" type="button">+</button>
+                <button class="btn-minus" id="minusBtn" type="button">-</button>
+              </div>
+            </div>
+
+            <div class="texture-pill-bar" id="textureBar">
+              <button class="tex-opt" data-tex="firm" type="button">Čvršća</button>
+              <button class="tex-opt" data-tex="standard" type="button">Standardna</button>
+              <button class="tex-opt active" data-tex="soft" type="button">Mekša</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="meta-row">
-        <span class="meta-title" id="ratioTitle">Omjer (riža : voda)</span>
-        <button class="ratio-pill" id="ratioPill" type="button">1 : 1.65</button>
-      </div>
-
-      <div class="switch-row">
-        <span class="switch-label" id="washLabelRow">
-          <span id="washLabelText">Oprana riža</span>
-          <span class="switch-sub" id="washDeltaText">(-23 g vode)</span>
-        </span>
-        <button class="toggle" id="washToggle" type="button" aria-label="Korekcija ispiranja"></button>
-      </div>
-    </div>
-
-    <div class="scale-stage">
-      <div class="scale-graphic">
-        <div class="hud-reticle"></div>
-        <div class="pot-illustration">
-          <div class="water-wave" id="waterWave" style="height: 46%;"></div>
+        <!-- Ratio Row -->
+        <div class="ratio-row">
+          <span class="row-caption" id="ratioCaption">Omjer (riža : voda)</span>
+          <button class="ratio-badge" id="ratioBadge" type="button">1 : &nbsp;1.65</button>
         </div>
-        <div class="scale-platform"></div>
-      </div>
-      <div class="total-readout" id="totalReadout">Ukupno: 528 g</div>
-    </div>
 
-    <div class="bottom-pills">
-      <div class="summary-pill grain" id="grainSummaryPill">Riža: 150 g</div>
-      <div class="summary-pill water" id="waterSummaryPill">Voda: 248 g</div>
+        <!-- Washed / Soaked Correction Row -->
+        <div class="wash-row">
+          <span class="wash-caption">
+            <span id="washTitleText">Oprana riža</span>
+            <span class="wash-delta" id="washDeltaText">(-23 g vode)</span>
+          </span>
+          <button class="switch-track" id="washSwitch" type="button" aria-label="Oprana žitarica">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+      </section>
+
+      <div class="card-divider"></div>
+
+      <!-- HUD Isometric Kitchen Scale & Pot Illustration -->
+      <section class="scale-section">
+        <svg class="hud-stage-svg" viewBox="0 0 320 230" fill="none">
+          <defs>
+            <linearGradient id="potWaterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.22" />
+            </linearGradient>
+            <linearGradient id="potGrainGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.36" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.48" />
+            </linearGradient>
+            <clipPath id="potBodyClip">
+              <path d="M106 62 A54 19 0 0 0 214 62 L214 114 A54 19 0 0 1 106 114 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Outer HUD Reticle Circle & Ticks -->
+          <circle cx="160" cy="112" r="95" stroke="#28423b" stroke-width="1" />
+          <g id="hudStageTicks"></g>
+          <!-- Cardinal Crosshairs -->
+          <line x1="160" y1="8" x2="160" y2="25" stroke="#5b736c" stroke-width="1.3" />
+          <line x1="160" y1="199" x2="160" y2="216" stroke="#5b736c" stroke-width="1.3" />
+          <line x1="56" y1="112" x2="73" y2="112" stroke="#5b736c" stroke-width="1.3" />
+          <line x1="247" y1="112" x2="264" y2="112" stroke="#5b736c" stroke-width="1.3" />
+
+          <!-- Flanking Double HUD Bars -->
+          <line x1="28" y1="68" x2="54" y2="68" stroke="#314741" stroke-width="1.5" />
+          <line x1="28" y1="74" x2="54" y2="74" stroke="#314741" stroke-width="1.5" />
+
+          <line x1="266" y1="68" x2="292" y2="68" stroke="#314741" stroke-width="1.5" />
+          <line x1="266" y1="74" x2="292" y2="74" stroke="#314741" stroke-width="1.5" />
+
+          <line x1="28" y1="154" x2="54" y2="154" stroke="#314741" stroke-width="1.5" />
+          <line x1="28" y1="160" x2="54" y2="160" stroke="#314741" stroke-width="1.5" />
+
+          <line x1="266" y1="154" x2="292" y2="154" stroke="#314741" stroke-width="1.5" />
+          <line x1="266" y1="160" x2="292" y2="160" stroke="#314741" stroke-width="1.5" />
+
+          <!-- Isometric Digital Scale Base -->
+          <path d="M108 118 L174 96 L236 132 L170 156 Z" fill="#0d1715" stroke="#647872" stroke-width="1.4" />
+          <path d="M108 118 L108 125 L170 163 L236 139 L236 132 L170 156 Z" fill="#09110f" stroke="#4f635d" stroke-width="1.2" />
+          <!-- Scale Front Touch Buttons & Display -->
+          <ellipse cx="122" cy="127" rx="4.5" ry="2.6" stroke="#6d827c" stroke-width="1.2" />
+          <ellipse cx="135" cy="134.5" rx="4.5" ry="2.6" stroke="#38bdf8" stroke-width="1.2" />
+          <ellipse cx="148" cy="142" rx="4.5" ry="2.6" stroke="#6d827c" stroke-width="1.2" />
+          <ellipse cx="161" cy="149.5" rx="4.5" ry="2.6" stroke="#6d827c" stroke-width="1.2" />
+          <path d="M180 144 L212 132 L222 138 L190 150 Z" stroke="#3c544d" stroke-width="1" />
+
+          <!-- Dynamic Water & Grain Layers inside Pot -->
+          <g clip-path="url(#potBodyClip)">
+            <!-- Water volume fill -->
+            <rect id="svgWaterRect" x="104" y="78" width="112" height="58" fill="url(#potWaterGrad)" />
+            <!-- Grain volume fill -->
+            <rect id="svgGrainRect" x="104" y="102" width="112" height="34" fill="url(#potGrainGrad)" />
+          </g>
+
+          <!-- Water Surface Ellipse -->
+          <ellipse id="svgWaterTop" cx="160" cy="80" rx="54" ry="18" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.3" />
+          <!-- Grain Surface Ellipse -->
+          <ellipse id="svgGrainTop" cx="160" cy="100" rx="54" ry="18" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-width="1.3" />
+
+          <!-- Pot Outer Glass Cylinder -->
+          <path d="M106 62 L106 114 A54 19 0 0 0 214 114 L214 62" stroke="#94a6a0" stroke-width="1.5" />
+          <!-- Pot Top Rim Ellipse -->
+          <ellipse cx="160" cy="62" rx="54" ry="19" stroke="#d5e0dc" stroke-width="1.8" />
+          <ellipse cx="160" cy="62" rx="50.5" ry="17" stroke="#5b706a" stroke-width="0.9" />
+          <!-- Graduation Ticks on Pot Wall -->
+          <line x1="176" y1="88" x2="184" y2="87" stroke="#8aa099" stroke-width="1.2" />
+          <line x1="176" y1="97" x2="186" y2="96" stroke="#8aa099" stroke-width="1.2" />
+          <line x1="176" y1="106" x2="184" y2="105" stroke="#8aa099" stroke-width="1.2" />
+        </svg>
+
+        <div class="total-label" id="totalLabel">Ukupno: 528 g</div>
+      </section>
+    </main>
+
+    <!-- Bottom Summary Pills -->
+    <footer class="bottom-bar">
+      <button class="bottom-pill left" id="grainSummaryBtn" type="button">Riža: 150 g</button>
+      <button class="bottom-pill right" id="waterSummaryBtn" type="button">Voda: 248 g</button>
+    </footer>
+  </div>
+
+  <!-- Grain Selector, Editor & Backup Hub Modal -->
+  <div class="modal-backdrop" id="hubModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">Žitarice i recepti</h3>
+        <button class="icon-small-btn" id="openBackupFromHubBtn" type="button">Backup / Restore</button>
+      </div>
+
+      <div class="grain-list" id="grainListContainer"></div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="closeHubBtn" type="button">Zatvori</button>
+        <button class="btn-primary" id="newGrainBtn" type="button">+ Nova žitarica</button>
+      </div>
     </div>
   </div>
 
-  <!-- Grain Create / Edit Modal -->
-  <div class="modal-backdrop" id="grainModal">
+  <!-- Create / Edit Grain Modal -->
+  <div class="modal-backdrop" id="grainFormModal">
     <div class="modal-card">
-      <h3 class="modal-title" id="grainModalTitle">Dodaj novu žitaricu</h3>
+      <h3 class="modal-title" id="grainFormTitle">Dodaj novu žitaricu</h3>
       <div class="field-box">
-        <label for="grainNameInput">Naziv žitarice</label>
-        <input id="grainNameInput" type="text" placeholder="npr. Proso, Heljda, Zob..." />
+        <label for="fGrainName">Naziv žitarice</label>
+        <input id="fGrainName" type="text" placeholder="npr. Riža, Proso, Heljda, Zob..." />
       </div>
-      <div class="field-grid">
+      <div class="field-grid-3">
         <div class="field-box">
-          <label for="ratioFirmInput">Čvršća (1 : x)</label>
-          <input id="ratioFirmInput" type="number" step="0.05" min="0.2" max="10" />
+          <label for="fRatioFirm">Čvršća (1 : x)</label>
+          <input id="fRatioFirm" type="number" step="0.05" min="0.2" max="10" />
         </div>
         <div class="field-box">
-          <label for="ratioStdInput">Standardna (1 : x)</label>
-          <input id="ratioStdInput" type="number" step="0.05" min="0.2" max="10" />
+          <label for="fRatioStd">Standardna (1 : x)</label>
+          <input id="fRatioStd" type="number" step="0.05" min="0.2" max="10" />
         </div>
         <div class="field-box">
-          <label for="ratioSoftInput">Mekša (1 : x)</label>
-          <input id="ratioSoftInput" type="number" step="0.05" min="0.2" max="10" />
+          <label for="fRatioSoft">Mekša (1 : x)</label>
+          <input id="fRatioSoft" type="number" step="0.05" min="0.2" max="10" />
         </div>
       </div>
-      <div class="field-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="field-grid-2">
         <div class="field-box">
-          <label for="washLabelInput">Naziv korekcije</label>
-          <input id="washLabelInput" type="text" placeholder="npr. Oprana riža" />
+          <label for="fWashLabel">Naziv korekcije</label>
+          <input id="fWashLabel" type="text" placeholder="npr. Oprana riža" />
         </div>
         <div class="field-box">
-          <label for="washPctInput">Korekcija vode (%)</label>
-          <input id="washPctInput" type="number" step="0.5" min="-80" max="100" />
+          <label for="fWashPct">Korekcija vode (%)</label>
+          <input id="fWashPct" type="number" step="0.5" min="-80" max="100" />
         </div>
       </div>
       <div class="modal-actions">
         <button class="btn-danger" id="deleteGrainBtn" type="button">Obriši</button>
-        <button class="btn-ghost" id="closeGrainModalBtn" type="button">Odustani</button>
-        <button class="btn-primary" id="saveGrainBtn" type="button">Spremi</button>
+        <button class="btn-ghost" id="cancelGrainFormBtn" type="button">Odustani</button>
+        <button class="btn-primary" id="saveGrainFormBtn" type="button">Spremi</button>
       </div>
     </div>
   </div>
 
-  <!-- Tara & Grams Quick Modal -->
+  <!-- Numeric Quick Input Modal (Tara / Grams / Ratio) -->
   <div class="modal-backdrop" id="numModal">
     <div class="modal-card">
-      <h3 class="modal-title" id="numModalTitle">Unesi vrijednost</h3>
+      <h3 class="modal-title" id="numTitle">Unos</h3>
       <div class="field-box">
-        <label id="numModalLabel" for="numModalInput">Masa (g)</label>
-        <input id="numModalInput" type="number" step="1" min="0" max="5000" />
+        <label id="numLabel" for="numInput">Vrijednost</label>
+        <input id="numInput" type="number" step="1" min="0" max="5000" />
       </div>
       <div class="modal-actions">
-        <button class="btn-ghost" id="closeNumModalBtn" type="button">Odustani</button>
-        <button class="btn-primary" id="saveNumModalBtn" type="button">Potvrdi</button>
+        <button class="btn-ghost" id="cancelNumBtn" type="button">Odustani</button>
+        <button class="btn-primary" id="saveNumBtn" type="button">Potvrdi</button>
       </div>
     </div>
   </div>
@@ -643,49 +827,73 @@
   <div class="modal-backdrop" id="backupModal">
     <div class="modal-card">
       <h3 class="modal-title">Backup i vraćanje recepata</h3>
-      <p style="margin:0;font-size:13px;color:var(--muted);">
-        Izvezi sve žitarice, omjere i postavke u JSON datoteku ili tekst, ili zalijepi/učitaj raniji backup.
+      <p style="margin:0;font-size:12.5px;color:var(--muted);">
+        Spremi sve žitarice, omjere i postavke u JSON datoteku ili tekst, ili vrati raniji backup.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-primary" id="downloadBackupBtn" type="button">Preuzmi JSON</button>
-        <button class="btn-ghost" id="copyBackupBtn" type="button">Kopiraj JSON</button>
+        <button class="btn-primary" id="downloadJsonBtn" type="button">Preuzmi JSON</button>
+        <button class="btn-ghost" id="copyJsonBtn" type="button">Kopiraj JSON</button>
         <label class="btn-ghost" style="cursor:pointer;">
           Učitaj datoteku
-          <input id="importBackupFile" type="file" accept="application/json,.json" style="display:none;" />
+          <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none;" />
         </label>
       </div>
-      <textarea id="backupJsonArea" spellcheck="false"></textarea>
-      <div class="status-note" id="backupStatus"></div>
+      <textarea id="backupTextarea" spellcheck="false"></textarea>
+      <div class="status-note" id="backupStatusText"></div>
       <div class="modal-actions">
-        <button class="btn-ghost" id="closeBackupModalBtn" type="button">Zatvori</button>
-        <button class="btn-primary" id="applyBackupBtn" type="button">Vrati iz JSON-a</button>
+        <button class="btn-ghost" id="closeBackupBtn" type="button">Zatvori</button>
+        <button class="btn-primary" id="restoreJsonBtn" type="button">Vrati iz JSON-a</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "rice_cooker_state_v1";
-      // At 150 g dry rice, -23 g water corresponds to -15.33% (-23 / 150)
-      const DEFAULT_GRAINS = [
-        {
-          id: "rice",
-          name: "Riža",
-          dryLabel: "Suha riža",
-          ratios: { firm: 1.35, standard: 1.50, soft: 1.65 },
-          washLabel: "Oprana riža",
-          washPct: -15.3333
-        }
-      ];
-
+      const STORAGE_KEY = "rice_cooker_state_v2";
       const DEFAULT_STATE = {
         tare: 130,
         dryGrams: 150,
         texture: "soft",
         washed: false,
         activeGrainId: "rice",
-        grains: DEFAULT_GRAINS
+        grains: [
+          {
+            id: "rice",
+            name: "Riža",
+            dryLabel: "Suha riža",
+            ratios: { firm: 1.35, standard: 1.50, soft: 1.65 },
+            washLabel: "Oprana riža",
+            washPct: -15.3333
+          }
+        ]
       };
+
+      function buildTicks() {
+        const dialTicks = document.getElementById("dialTicks");
+        if (dialTicks) {
+          let html = "";
+          for (let i = 0; i < 48; i++) {
+            const deg = i * 7.5;
+            const isMajor = i % 4 === 0;
+            const r1 = isMajor ? 43.5 : 44.5;
+            const r2 = 46.8;
+            html += `<line x1="60" y1="${60 - r1}" x2="60" y2="${60 - r2}" stroke="${isMajor ? '#38574e' : '#263d37'}" stroke-width="1.1" transform="rotate(${deg} 60 60)" />`;
+          }
+          dialTicks.innerHTML = html;
+        }
+        const stageTicks = document.getElementById("hudStageTicks");
+        if (stageTicks) {
+          let html = "";
+          for (let i = 0; i < 72; i++) {
+            const deg = i * 5;
+            const isMajor = i % 6 === 0;
+            const r1 = isMajor ? 86 : 88;
+            const r2 = 93;
+            html += `<line x1="160" y1="${112 - r1}" x2="160" y2="${112 - r2}" stroke="${isMajor ? '#456159' : '#2c423c'}" stroke-width="1.1" transform="rotate(${deg} 160 112)" />`;
+          }
+          stageTicks.innerHTML = html;
+        }
+      }
 
       function cloneDefault() {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -693,19 +901,19 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("rice_cooker_state_v1");
           if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
           const base = cloneDefault();
           const grains = Array.isArray(parsed.grains) && parsed.grains.length > 0 ? parsed.grains : base.grains;
           const activeExists = grains.some(g => g.id === parsed.activeGrainId);
           return {
-            tare: Number.isFinite(Number(parsed.tare)) ? Math.max(0, Number(parsed.tare)) : base.tare,
+            tare: Number.isFinite(Number(parsed.tare)) ? Math.max(0, Math.round(Number(parsed.tare))) : base.tare,
             dryGrams: Number.isFinite(Number(parsed.dryGrams)) ? Math.max(10, Math.round(Number(parsed.dryGrams))) : base.dryGrams,
             texture: ["firm", "standard", "soft"].includes(parsed.texture) ? parsed.texture : base.texture,
             washed: Boolean(parsed.washed),
             activeGrainId: activeExists ? parsed.activeGrainId : grains[0].id,
-            grains: grains
+            grains
           };
         } catch (e) {
           return cloneDefault();
@@ -714,7 +922,7 @@
 
       let state = loadState();
       let editingGrainId = null;
-      let numModalMode = null;
+      let numMode = null;
 
       function saveState() {
         try {
@@ -726,88 +934,70 @@
         return state.grains.find(g => g.id === state.activeGrainId) || state.grains[0];
       }
 
-      function formatRatioNum(val) {
+      function formatRatio(val) {
         const n = Number(val) || 1.5;
-        return Number.isInteger(n) ? n.toFixed(1) : String(Math.round(n * 100) / 100);
+        return Number.isInteger(n) ? n.toFixed(1) : (Math.round(n * 100) / 100).toFixed(2).replace(/0$/, "");
       }
 
-      function computeCalculations() {
+      function compute() {
         const grain = getActiveGrain();
         const ratio = Number(grain.ratios[state.texture] ?? grain.ratios.standard ?? 1.5);
-        const rawWater = state.dryGrams * ratio;
+        const baseWater = state.dryGrams * ratio;
         const pct = Number(grain.washPct || 0);
-        const deltaWater = state.washed ? Math.round((state.dryGrams * pct) / 100) : 0;
-        const finalWater = Math.max(0, Math.round(rawWater) + deltaWater);
+        const previewDelta = Math.round((state.dryGrams * pct) / 100);
+        const appliedDelta = state.washed ? previewDelta : 0;
+        const finalWater = Math.max(0, Math.round(baseWater) + appliedDelta);
         const total = Math.round(state.tare) + Math.round(state.dryGrams) + finalWater;
-        return { grain, ratio, deltaWater, finalWater, total };
+        return { grain, ratio, previewDelta, finalWater, total };
       }
 
       function render() {
-        const { grain, ratio, deltaWater, finalWater, total } = computeCalculations();
+        const { grain, ratio, previewDelta, finalWater, total } = compute();
 
-        // Top bar
-        document.getElementById("tareBtn").textContent = "Tara: " + Math.round(state.tare) + " g";
+        // Header Tara
+        document.getElementById("tareBtn").textContent = "Tara: " + state.tare + " g";
 
-        // Grain selector chips
-        const grainBar = document.getElementById("grainBar");
-        grainBar.innerHTML = "";
-        state.grains.forEach(g => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "grain-chip" + (g.id === grain.id ? " active" : "");
-          btn.textContent = g.name;
-          btn.addEventListener("click", () => {
-            state.activeGrainId = g.id;
-            saveState();
-            render();
-          });
-          grainBar.appendChild(btn);
-        });
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "grain-chip add-chip";
-        addBtn.textContent = "+ Nova žitarica";
-        addBtn.addEventListener("click", () => openGrainModal(null));
-        grainBar.appendChild(addBtn);
+        // Dial gauge
+        document.getElementById("dialGrams").textContent = String(state.dryGrams);
+        document.getElementById("bigGrams").textContent = String(state.dryGrams);
 
-        // Ring & dry weight
-        const maxRing = 600;
-        const frac = Math.min(1, Math.max(0.04, state.dryGrams / maxRing));
-        const circumference = 2 * Math.PI * 41;
-        document.getElementById("ringProgress").setAttribute("stroke-dashoffset", String(circumference * (1 - frac)));
-        document.getElementById("ringGrams").textContent = String(state.dryGrams);
-        document.getElementById("dryGramsText").textContent = String(state.dryGrams);
-        document.getElementById("dryLabel").textContent = grain.dryLabel || ("Suha " + grain.name.toLowerCase());
+        const circ = 2 * Math.PI * 49; // 307.88
+        const norm = Math.min(1, Math.max(0.08, state.dryGrams / 500));
+        const mintLen = circ * (0.22 + norm * 0.24);
+        const cyanLen = circ * (0.26 + norm * 0.24);
+        document.getElementById("dialArcMint").setAttribute("stroke-dashoffset", String(circ - mintLen));
+        document.getElementById("dialArcCyan").setAttribute("stroke-dashoffset", String(circ - cyanLen));
 
-        // Texture buttons
-        document.querySelectorAll("#textureSeg .tex-btn").forEach(btn => {
+        // Labels & Texture
+        document.getElementById("dryGrainTitle").textContent = grain.dryLabel || ("Suha " + grain.name.toLowerCase());
+        document.querySelectorAll("#textureBar .tex-opt").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.tex === state.texture);
         });
 
-        // Ratio display
-        const grainSlug = grain.name.toLowerCase();
-        document.getElementById("ratioTitle").textContent = "Omjer (" + grainSlug + " : voda)";
-        document.getElementById("ratioPill").textContent = "1 : " + formatRatioNum(ratio);
+        // Ratio & Wash
+        document.getElementById("ratioCaption").textContent = "Omjer (" + grain.name.toLowerCase() + " : voda)";
+        document.getElementById("ratioBadge").innerHTML = "1 : &nbsp;" + formatRatio(ratio);
 
-        // Wash / soak correction toggle
-        const pct = Number(grain.washPct || 0);
-        const previewDelta = Math.round((state.dryGrams * pct) / 100);
-        const signStr = previewDelta > 0 ? "+" + previewDelta : String(previewDelta);
-        document.getElementById("washLabelText").textContent = grain.washLabel || "Korekcija vode";
-        document.getElementById("washDeltaText").textContent = "(" + signStr + " g vode)";
-        document.getElementById("washToggle").classList.toggle("on", state.washed);
+        const signPrefix = previewDelta > 0 ? "+" : "";
+        document.getElementById("washTitleText").textContent = grain.washLabel || ("Oprana " + grain.name.toLowerCase());
+        document.getElementById("washDeltaText").textContent = "(" + signPrefix + previewDelta + " g vode)";
+        document.getElementById("washSwitch").classList.toggle("on", state.washed);
 
-        // Scale visual & total
-        const waterFillPct = Math.min(82, Math.max(18, Math.round((finalWater / 700) * 100)));
-        document.getElementById("waterWave").style.height = waterFillPct + "%";
-        document.getElementById("totalReadout").textContent = "Ukupno: " + total + " g";
+        // Dynamic Pot Levels
+        const grainLevelY = Math.max(88, Math.min(108, 108 - Math.round((state.dryGrams / 500) * 18)));
+        const waterLevelY = Math.max(68, Math.min(grainLevelY - 8, grainLevelY - Math.round((finalWater / 700) * 24)));
+        document.getElementById("svgGrainTop").setAttribute("cy", String(grainLevelY));
+        document.getElementById("svgGrainRect").setAttribute("y", String(grainLevelY));
+        document.getElementById("svgWaterTop").setAttribute("cy", String(waterLevelY));
+        document.getElementById("svgWaterRect").setAttribute("y", String(waterLevelY));
 
-        // Bottom pills
-        document.getElementById("grainSummaryPill").textContent = grain.name + ": " + state.dryGrams + " g";
-        document.getElementById("waterSummaryPill").textContent = "Voda: " + finalWater + " g";
+        // Total & Bottom Pills
+        document.getElementById("totalLabel").textContent = "Ukupno: " + total + " g";
+        document.getElementById("grainSummaryBtn").textContent = grain.name + ": " + state.dryGrams + " g";
+        document.getElementById("waterSummaryBtn").textContent = "Voda: " + finalWater + " g";
       }
 
-      // Stepper & texture bindings
+      // Main interactions
       document.getElementById("plusBtn").addEventListener("click", () => {
         state.dryGrams = Math.min(2500, state.dryGrams + 10);
         saveState();
@@ -818,94 +1008,142 @@
         saveState();
         render();
       });
-      document.querySelectorAll("#textureSeg .tex-btn").forEach(btn => {
+      document.querySelectorAll("#textureBar .tex-opt").forEach(btn => {
         btn.addEventListener("click", () => {
           state.texture = btn.dataset.tex;
           saveState();
           render();
         });
       });
-      document.getElementById("washToggle").addEventListener("click", () => {
+      document.getElementById("washSwitch").addEventListener("click", () => {
         state.washed = !state.washed;
         saveState();
         render();
       });
 
-      // Number modal for Tara, Dry grams, or active ratio
+      // Numeric quick edit modal
       const numModal = document.getElementById("numModal");
-      const numInput = document.getElementById("numModalInput");
+      const numInput = document.getElementById("numInput");
 
       function openNumModal(mode) {
-        numModalMode = mode;
-        const titleEl = document.getElementById("numModalTitle");
-        const labelEl = document.getElementById("numModalLabel");
+        numMode = mode;
+        const title = document.getElementById("numTitle");
+        const label = document.getElementById("numLabel");
         if (mode === "tare") {
-          titleEl.textContent = "Masa posude (Tara)";
-          labelEl.textContent = "Tara (g)";
+          title.textContent = "Masa posude (Tara)";
+          label.textContent = "Tara (g)";
           numInput.step = "1";
           numInput.value = String(state.tare);
         } else if (mode === "dry") {
-          titleEl.textContent = "Suha masa žitarice";
-          labelEl.textContent = "Masa (g)";
+          title.textContent = "Suha masa žitarice";
+          label.textContent = "Masa (g)";
           numInput.step = "5";
           numInput.value = String(state.dryGrams);
         } else if (mode === "ratio") {
-          const grain = getActiveGrain();
-          titleEl.textContent = "Omjer vode (" + grain.name + ")";
-          labelEl.textContent = "Dijelovi vode na 1 dio žitarice";
+          const g = getActiveGrain();
+          title.textContent = "Omjer (" + g.name + " : voda)";
+          label.textContent = "Dijelovi vode na 1 dio žitarice";
           numInput.step = "0.05";
-          numInput.value = String(grain.ratios[state.texture] ?? 1.5);
+          numInput.value = String(g.ratios[state.texture] ?? 1.5);
         }
         numModal.classList.add("open");
         setTimeout(() => numInput.focus(), 40);
       }
 
       document.getElementById("tareBtn").addEventListener("click", () => openNumModal("tare"));
-      document.getElementById("directGramsBtn").addEventListener("click", () => openNumModal("dry"));
-      document.getElementById("ratioPill").addEventListener("click", () => openNumModal("ratio"));
-      document.getElementById("closeNumModalBtn").addEventListener("click", () => numModal.classList.remove("open"));
-      document.getElementById("saveNumModalBtn").addEventListener("click", () => {
+      document.getElementById("dialBox").addEventListener("click", () => openNumModal("dry"));
+      document.getElementById("gramsDisplayBtn").addEventListener("click", () => openNumModal("dry"));
+      document.getElementById("ratioBadge").addEventListener("click", () => openNumModal("ratio"));
+      document.getElementById("cancelNumBtn").addEventListener("click", () => numModal.classList.remove("open"));
+      document.getElementById("saveNumBtn").addEventListener("click", () => {
         const val = Number(numInput.value);
         if (!Number.isFinite(val) || val < 0) return;
-        if (numModalMode === "tare") {
-          state.tare = Math.round(val);
-        } else if (numModalMode === "dry") {
-          state.dryGrams = Math.max(10, Math.round(val));
-        } else if (numModalMode === "ratio") {
-          const grain = getActiveGrain();
-          grain.ratios[state.texture] = Math.max(0.2, Math.round(val * 100) / 100);
+        if (numMode === "tare") state.tare = Math.round(val);
+        else if (numMode === "dry") state.dryGrams = Math.max(10, Math.round(val));
+        else if (numMode === "ratio") {
+          const g = getActiveGrain();
+          g.ratios[state.texture] = Math.max(0.2, Math.round(val * 100) / 100);
         }
         saveState();
         numModal.classList.remove("open");
         render();
       });
 
-      // Grain modal (Create & Edit including Riža)
-      const grainModal = document.getElementById("grainModal");
-      function openGrainModal(grainObj) {
-        editingGrainId = grainObj ? grainObj.id : null;
-        document.getElementById("grainModalTitle").textContent = grainObj ? ("Uredi: " + grainObj.name) : "Dodaj novu žitaricu";
-        document.getElementById("grainNameInput").value = grainObj ? grainObj.name : "";
-        document.getElementById("ratioFirmInput").value = grainObj ? grainObj.ratios.firm : "1.35";
-        document.getElementById("ratioStdInput").value = grainObj ? grainObj.ratios.standard : "1.50";
-        document.getElementById("ratioSoftInput").value = grainObj ? grainObj.ratios.soft : "1.65";
-        document.getElementById("washLabelInput").value = grainObj ? (grainObj.washLabel || "Oprana žitarica") : "Oprana žitarica";
-        document.getElementById("washPctInput").value = grainObj ? String(Math.round(Number(grainObj.washPct || 0) * 10) / 10) : "-15";
-        document.getElementById("deleteGrainBtn").style.display = state.grains.length > 1 ? "inline-flex" : "none";
-        grainModal.classList.add("open");
+      // Grain Hub Modal (Select, Add, Edit/Delete any grain including Riža, Backup)
+      const hubModal = document.getElementById("hubModal");
+      function renderHubList() {
+        const box = document.getElementById("grainListContainer");
+        box.innerHTML = "";
+        state.grains.forEach(g => {
+          const row = document.createElement("div");
+          row.className = "grain-item" + (g.id === state.activeGrainId ? " selected" : "");
+
+          const main = document.createElement("div");
+          main.className = "grain-item-main";
+          main.innerHTML =
+            `<div class="grain-item-name">${g.name}</div>` +
+            `<div class="grain-item-meta">1:${formatRatio(g.ratios.firm)} · 1:${formatRatio(g.ratios.standard)} · 1:${formatRatio(g.ratios.soft)} | korekcija ${Math.round(Number(g.washPct || 0))}%</div>`;
+          main.addEventListener("click", () => {
+            state.activeGrainId = g.id;
+            saveState();
+            hubModal.classList.remove("open");
+            render();
+          });
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "icon-small-btn";
+          editBtn.textContent = "Uredi";
+          editBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            hubModal.classList.remove("open");
+            openGrainForm(g);
+          });
+
+          row.appendChild(main);
+          row.appendChild(editBtn);
+          box.appendChild(row);
+        });
       }
 
-      document.getElementById("editGrainBtn").addEventListener("click", () => openGrainModal(getActiveGrain()));
-      document.getElementById("closeGrainModalBtn").addEventListener("click", () => grainModal.classList.remove("open"));
+      function openHub() {
+        renderHubList();
+        hubModal.classList.add("open");
+      }
 
-      document.getElementById("saveGrainBtn").addEventListener("click", () => {
-        const name = (document.getElementById("grainNameInput").value || "").trim();
+      document.getElementById("openMenuBtn").addEventListener("click", openHub);
+      document.getElementById("grainSwitcherBtn").addEventListener("click", openHub);
+      document.getElementById("grainSummaryBtn").addEventListener("click", openHub);
+      document.getElementById("closeHubBtn").addEventListener("click", () => hubModal.classList.remove("open"));
+      document.getElementById("newGrainBtn").addEventListener("click", () => {
+        hubModal.classList.remove("open");
+        openGrainForm(null);
+      });
+
+      // Grain Create / Edit Form Modal
+      const grainFormModal = document.getElementById("grainFormModal");
+      function openGrainForm(grainObj) {
+        editingGrainId = grainObj ? grainObj.id : null;
+        document.getElementById("grainFormTitle").textContent = grainObj ? ("Uredi: " + grainObj.name) : "Dodaj novu žitaricu";
+        document.getElementById("fGrainName").value = grainObj ? grainObj.name : "";
+        document.getElementById("fRatioFirm").value = grainObj ? grainObj.ratios.firm : "1.35";
+        document.getElementById("fRatioStd").value = grainObj ? grainObj.ratios.standard : "1.50";
+        document.getElementById("fRatioSoft").value = grainObj ? grainObj.ratios.soft : "1.65";
+        document.getElementById("fWashLabel").value = grainObj ? (grainObj.washLabel || "Oprana žitarica") : "Oprana žitarica";
+        document.getElementById("fWashPct").value = grainObj ? String(Math.round(Number(grainObj.washPct || 0) * 10) / 10) : "-15";
+        document.getElementById("deleteGrainBtn").style.display = (grainObj && state.grains.length > 1) ? "inline-flex" : "none";
+        grainFormModal.classList.add("open");
+      }
+
+      document.getElementById("cancelGrainFormBtn").addEventListener("click", () => grainFormModal.classList.remove("open"));
+      document.getElementById("saveGrainFormBtn").addEventListener("click", () => {
+        const name = (document.getElementById("fGrainName").value || "").trim();
         if (!name) return;
-        const firm = Math.max(0.2, Number(document.getElementById("ratioFirmInput").value) || 1.35);
-        const standard = Math.max(0.2, Number(document.getElementById("ratioStdInput").value) || 1.50);
-        const soft = Math.max(0.2, Number(document.getElementById("ratioSoftInput").value) || 1.65);
-        const washLabel = (document.getElementById("washLabelInput").value || "").trim() || "Korekcija vode";
-        const washPct = Number(document.getElementById("washPctInput").value) || 0;
+        const firm = Math.max(0.2, Number(document.getElementById("fRatioFirm").value) || 1.35);
+        const standard = Math.max(0.2, Number(document.getElementById("fRatioStd").value) || 1.50);
+        const soft = Math.max(0.2, Number(document.getElementById("fRatioSoft").value) || 1.65);
+        const washLabel = (document.getElementById("fWashLabel").value || "").trim() || ("Oprana " + name.toLowerCase());
+        const washPct = Number(document.getElementById("fWashPct").value) || 0;
 
         if (editingGrainId) {
           const target = state.grains.find(g => g.id === editingGrainId);
@@ -920,16 +1158,16 @@
           const newId = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString(36);
           state.grains.push({
             id: newId,
-            name: name,
+            name,
             dryLabel: "Suha " + name.toLowerCase(),
             ratios: { firm, standard, soft },
-            washLabel: washLabel,
-            washPct: washPct
+            washLabel,
+            washPct
           });
           state.activeGrainId = newId;
         }
         saveState();
-        grainModal.classList.remove("open");
+        grainFormModal.classList.remove("open");
         render();
       });
 
@@ -940,83 +1178,78 @@
           state.activeGrainId = state.grains[0].id;
         }
         saveState();
-        grainModal.classList.remove("open");
+        grainFormModal.classList.remove("open");
         render();
       });
 
-      // Backup & Restore modal
+      // Backup & Restore Modal
       const backupModal = document.getElementById("backupModal");
-      const backupArea = document.getElementById("backupJsonArea");
-      const backupStatus = document.getElementById("backupStatus");
+      const backupTextarea = document.getElementById("backupTextarea");
+      const backupStatusText = document.getElementById("backupStatusText");
 
-      function openBackupModal() {
-        const payload = {
+      document.getElementById("openBackupFromHubBtn").addEventListener("click", () => {
+        hubModal.classList.remove("open");
+        backupTextarea.value = JSON.stringify({
           app: "rice-cooker",
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           data: state
-        };
-        backupArea.value = JSON.stringify(payload, null, 2);
-        backupStatus.textContent = "";
+        }, null, 2);
+        backupStatusText.textContent = "";
         backupModal.classList.add("open");
-      }
-
-      document.getElementById("openBackupBtn").addEventListener("click", openBackupModal);
-      document.getElementById("closeBackupModalBtn").addEventListener("click", () => backupModal.classList.remove("open"));
-
-      document.getElementById("downloadBackupBtn").addEventListener("click", () => {
-        const blob = new Blob([backupArea.value], { type: "application/json" });
+      });
+      document.getElementById("closeBackupBtn").addEventListener("click", () => backupModal.classList.remove("open"));
+      document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([backupTextarea.value], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = "rice-cooker-recepti-backup.json";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        backupStatus.textContent = "Backup JSON spremljen.";
+        backupStatusText.textContent = "Backup JSON preuzet.";
       });
-
-      document.getElementById("copyBackupBtn").addEventListener("click", async () => {
+      document.getElementById("copyJsonBtn").addEventListener("click", async () => {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(backupArea.value);
+            await navigator.clipboard.writeText(backupTextarea.value);
           } else {
-            backupArea.select();
+            backupTextarea.select();
             document.execCommand("copy");
           }
-          backupStatus.textContent = "JSON kopiran u međuspremnik.";
+          backupStatusText.textContent = "JSON kopiran.";
         } catch (e) {
-          backupStatus.textContent = "Označi tekst i kopiraj ručno.";
+          backupStatusText.textContent = "Označi tekst i kopiraj ručno.";
         }
       });
-
-      document.getElementById("importBackupFile").addEventListener("change", (ev) => {
+      document.getElementById("importJsonFile").addEventListener("change", (ev) => {
         const file = ev.target.files && ev.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          backupArea.value = String(reader.result || "");
-          backupStatus.textContent = "Datoteka učitana — klikni 'Vrati iz JSON-a'.";
+          backupTextarea.value = String(reader.result || "");
+          backupStatusText.textContent = "Datoteka učitana — klikni 'Vrati iz JSON-a'.";
         };
         reader.readAsText(file);
       });
-
-      document.getElementById("applyBackupBtn").addEventListener("click", () => {
+      document.getElementById("restoreJsonBtn").addEventListener("click", () => {
         try {
-          const parsed = JSON.parse(backupArea.value);
+          const parsed = JSON.parse(backupTextarea.value);
           const candidate = parsed && parsed.data ? parsed.data : parsed;
           if (!candidate || !Array.isArray(candidate.grains) || candidate.grains.length === 0) {
-            backupStatus.textContent = "Neispravan format backupa.";
+            backupStatusText.textContent = "Neispravan JSON format.";
             return;
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(candidate));
           state = loadState();
           render();
-          backupStatus.textContent = "Recepti i postavke uspješno vraćeni.";
+          backupStatusText.textContent = "Recepti i postavke uspješno vraćeni.";
         } catch (e) {
-          backupStatus.textContent = "Greška u JSON sintaksi.";
+          backupStatusText.textContent = "Greška u JSON sintaksi.";
         }
       });
 
+      buildTicks();
       render();
     })();
   </script>
